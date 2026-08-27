@@ -174,6 +174,7 @@ pub fn all_channel_definitions() -> Vec<ChannelDefinition> {
         imessage_definition(),
         lark_definition(),
         dingtalk_definition(),
+        wechat_definition(),
         email_definition(),
         yuanbao_definition(),
     ]
@@ -207,6 +208,7 @@ pub fn channel_config_connected(
         ("lark", _) => channels.lark.is_some(),
         ("dingtalk", _) => channels.dingtalk.is_some(),
         ("qq", _) => channels.qq.is_some(),
+        ("wechat", ChannelAuthMode::ApiKey) => channels.wechat.is_some(),
         ("yuanbao", ChannelAuthMode::ApiKey) => channels.yuanbao.is_some(),
         _ => false,
     }
@@ -515,6 +517,70 @@ fn dingtalk_definition() -> ChannelDefinition {
             auth_action: None,
         }],
         capabilities: vec![ChannelCapability::SendText, ChannelCapability::ReceiveText],
+    }
+}
+
+/// Personal WeChat (iLink bot API) channel. `bot_token` comes from the
+/// official iLink QR-code login; `base_url`/`cdn_base_url` only need overriding
+/// for staging/proxy deployments.
+fn wechat_definition() -> ChannelDefinition {
+    ChannelDefinition {
+        id: "wechat",
+        display_name: "WeChat (个人微信)",
+        description: "通过腾讯官方 iLink 协议收发个人微信消息。",
+        icon: "wechat",
+        auth_modes: vec![AuthModeSpec {
+            mode: ChannelAuthMode::ApiKey,
+            description: "提供 iLink 扫码登录后获得的 bot token。",
+            fields: vec![
+                FieldRequirement {
+                    key: "bot_token",
+                    label: "Bot Token",
+                    field_type: "secret",
+                    required: true,
+                    placeholder: "iLink 登录后获取的 bot_token",
+                    default_bool: None,
+                },
+                FieldRequirement {
+                    key: "base_url",
+                    label: "API Base URL",
+                    field_type: "string",
+                    required: false,
+                    placeholder: "https://ilinkai.weixin.qq.com",
+                    default_bool: None,
+                },
+                FieldRequirement {
+                    key: "cdn_base_url",
+                    label: "CDN Base URL",
+                    field_type: "string",
+                    required: false,
+                    placeholder: "https://novac2c.cdn.weixin.qq.com/c2c",
+                    default_bool: None,
+                },
+                FieldRequirement {
+                    key: "allowed_users",
+                    label: "Allowed Users",
+                    field_type: "string",
+                    required: false,
+                    placeholder: "Comma-separated WeChat user IDs; * to allow any",
+                    default_bool: None,
+                },
+                FieldRequirement {
+                    key: "default_user",
+                    label: "Default User (Proactive)",
+                    field_type: "string",
+                    required: false,
+                    placeholder: "Optional user ID for proactive sends",
+                    default_bool: None,
+                },
+            ],
+            auth_action: None,
+        }],
+        capabilities: vec![
+            ChannelCapability::SendText,
+            ChannelCapability::ReceiveText,
+            ChannelCapability::Typing,
+        ],
     }
 }
 

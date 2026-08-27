@@ -10,7 +10,8 @@ use crate::controllers::{
     ChannelReactionResult, ChannelSendMessageResult, ChannelStatusEntry, ChannelTestResult,
     ChannelThreadListResult, ChannelThreadResult, DiscordChannelListResult, DiscordGuildListResult,
     DiscordLinkCheckResult, DiscordLinkStartResult, DiscordPermissionCheckResult,
-    TelegramLoginCheckResult, TelegramLoginStartResult,
+    TelegramLoginCheckResult, TelegramLoginStartResult, WeChatLoginCheckResult,
+    WeChatLoginStartResult,
 };
 use crate::traits::SendMessage;
 use async_trait::async_trait;
@@ -123,6 +124,26 @@ pub trait ChannelBackend: Send + Sync {
         config: &ChannelsConfig,
         link_token: &str,
     ) -> anyhow::Result<TelegramLoginCheckResult>;
+
+    async fn wechat_login_start(
+        &self,
+        _config: &ChannelsConfig,
+    ) -> anyhow::Result<WeChatLoginStartResult> {
+        Err(anyhow::anyhow!(
+            "wechat_login_start is not supported by this backend"
+        ))
+    }
+
+    async fn wechat_login_check(
+        &self,
+        _config: &ChannelsConfig,
+        _session_key: &str,
+        _verify_code: Option<&str>,
+    ) -> anyhow::Result<WeChatLoginCheckResult> {
+        Err(anyhow::anyhow!(
+            "wechat_login_check is not supported by this backend"
+        ))
+    }
 
     async fn discord_link_start(
         &self,
@@ -348,6 +369,20 @@ impl<B: ChannelBackend> ChannelManager<B> {
     ) -> anyhow::Result<TelegramLoginCheckResult> {
         self.backend
             .telegram_login_check(&self.config, link_token)
+            .await
+    }
+
+    pub async fn wechat_login_start(&self) -> anyhow::Result<WeChatLoginStartResult> {
+        self.backend.wechat_login_start(&self.config).await
+    }
+
+    pub async fn wechat_login_check(
+        &self,
+        session_key: &str,
+        verify_code: Option<&str>,
+    ) -> anyhow::Result<WeChatLoginCheckResult> {
+        self.backend
+            .wechat_login_check(&self.config, session_key, verify_code)
             .await
     }
 

@@ -20,5 +20,6 @@ pub use types::{
     ChannelTestResult, ChannelThreadEntry, ChannelThreadListResult, ChannelThreadResult,
     DiscordChannelEntry, DiscordChannelListResult, DiscordGuildEntry, DiscordGuildListResult,
     DiscordLinkCheckResult, DiscordLinkStartResult, DiscordPermissionCheckResult,
-    TelegramLoginCheckResult, TelegramLoginStartResult,
+    TelegramLoginCheckResult, TelegramLoginStartResult, WeChatLoginCheckResult,
+    WeChatLoginStartResult,
 };

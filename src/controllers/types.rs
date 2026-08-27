@@ -206,6 +206,45 @@ pub struct TelegramLoginCheckResult {
     pub details: Option<Value>,
 }
 
+/// Result from `wechat_login_start`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct WeChatLoginStartResult {
+    /// Opaque session key used to poll the QR status.
+    pub session_key: String,
+    /// Raw QR payload returned by iLink (image content / data URL).
+    pub qrcode_url: String,
+    /// Raw QR identifier used by the iLink status endpoint.
+    pub qrcode: String,
+}
+
+/// Result from `wechat_login_check`.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct WeChatLoginCheckResult {
+    /// One of: wait, scanned, need_verifycode, expired, binded_redirect,
+    /// confirmed, failed.
+    pub status: String,
+    /// Updated QR image URL when the QR code was refreshed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub qrcode_url: Option<String>,
+    /// Confirmed bot token; only present when status is `confirmed`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bot_token: Option<String>,
+    /// iLink bot account id; only present when status is `confirmed`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
+    /// Base URL for subsequent channel API calls.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base_url: Option<String>,
+    /// iLink user id, when reported.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+    /// Human-readable message.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+}
+
 /// Result from `discord_link_start`.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]

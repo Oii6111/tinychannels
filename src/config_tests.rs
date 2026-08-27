@@ -84,6 +84,18 @@ fn has_listening_integrations_detects_slack() {
 }
 
 #[test]
+fn has_listening_integrations_detects_wechat() {
+    let cfg = ChannelsConfig {
+        wechat: Some(WeChatConfig {
+            bot_token: "tok".into(),
+            ..WeChatConfig::default()
+        }),
+        ..Default::default()
+    };
+    assert!(cfg.has_listening_integrations());
+}
+
+#[test]
 fn has_listening_integrations_ignores_push_webhook() {
     let cfg = ChannelsConfig {
         webhook: Some(WebhookConfig {

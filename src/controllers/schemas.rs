@@ -46,6 +46,8 @@ pub fn all_channel_controller_schemas() -> Vec<ChannelControllerSchema> {
         "test",
         "telegram_login_start",
         "telegram_login_check",
+        "wechat_login_start",
+        "wechat_login_check",
         "discord_link_start",
         "discord_link_check",
         "discord_list_guilds",
@@ -186,6 +188,35 @@ pub fn channel_controller_schema(function: &str) -> ChannelControllerSchema {
             outputs: vec![json_output(
                 "result",
                 "Object with linked (bool) and optional details.",
+            )],
+        },
+        "wechat_login_start" => ChannelControllerSchema {
+            namespace: "channels",
+            function: "wechat_login_start",
+            description: "Start an iLink QR login and return a QR image/data URL and session key.",
+            inputs: vec![],
+            outputs: vec![json_output(
+                "result",
+                "Object with sessionKey, qrcodeUrl, and qrcode.",
+            )],
+        },
+        "wechat_login_check" => ChannelControllerSchema {
+            namespace: "channels",
+            function: "wechat_login_check",
+            description: "Poll the iLink QR login status; pass verifyCode when status is need_verifycode.",
+            inputs: vec![
+                required_string(
+                    "sessionKey",
+                    "The session key returned by wechat_login_start.",
+                ),
+                optional_string(
+                    "verifyCode",
+                    "Verification code shown on the phone when need_verifycode is returned.",
+                ),
+            ],
+            outputs: vec![json_output(
+                "result",
+                "Object with status, optional botToken/accountId/baseUrl/userId, and message.",
             )],
         },
         "discord_link_start" => ChannelControllerSchema {
@@ -427,6 +458,7 @@ mod tests {
             ("disconnect", vec!["channel", "authMode"]),
             ("test", vec!["channel", "authMode", "credentials"]),
             ("telegram_login_check", vec!["linkToken"]),
+            ("wechat_login_check", vec!["sessionKey"]),
             ("discord_link_check", vec!["linkToken"]),
             ("discord_list_channels", vec!["guildId"]),
             ("discord_check_permissions", vec!["guildId", "channelId"]),
@@ -450,6 +482,9 @@ mod tests {
 
         let telegram_start = channel_controller_schema("telegram_login_start");
         assert!(telegram_start.inputs.is_empty());
+
+        let wechat_start = channel_controller_schema("wechat_login_start");
+        assert!(wechat_start.inputs.is_empty());
 
         let discord_guilds = channel_controller_schema("discord_list_guilds");
         assert!(discord_guilds.inputs.is_empty());

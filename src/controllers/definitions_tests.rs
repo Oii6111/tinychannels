@@ -2,7 +2,7 @@ use super::*;
 use crate::config::{
     ChannelsConfig, DingTalkConfig, DiscordConfig, EmailConfig, IMessageConfig, IrcConfig,
     LarkConfig, MatrixConfig, MattermostConfig, QQConfig, SignalConfig, SlackConfig,
-    TelegramConfig, WhatsAppConfig, YuanbaoConfig,
+    TelegramConfig, WeChatConfig, WhatsAppConfig, YuanbaoConfig,
 };
 
 #[test]
@@ -186,6 +186,11 @@ from_phone = "+15550101"
             app_secret: "qq-secret".into(),
             allowed_users: vec![],
         }),
+        wechat: Some(WeChatConfig {
+            bot_token: "wechat-token".into(),
+            allowed_users: vec![],
+            ..WeChatConfig::default()
+        }),
         yuanbao: Some(YuanbaoConfig::default()),
         ..Default::default()
     };
@@ -205,6 +210,7 @@ from_phone = "+15550101"
         ("lark", ChannelAuthMode::ApiKey),
         ("dingtalk", ChannelAuthMode::ApiKey),
         ("qq", ChannelAuthMode::ApiKey),
+        ("wechat", ChannelAuthMode::ApiKey),
         ("yuanbao", ChannelAuthMode::ApiKey),
     ] {
         assert!(
@@ -516,6 +522,23 @@ fn all_definitions_include_lark_and_dingtalk() {
         ids.contains(&"dingtalk"),
         "dingtalk missing from all_channel_definitions"
     );
+}
+
+#[test]
+fn wechat_definition_is_registered() {
+    let def = find_channel_definition("wechat").expect("wechat definition not registered");
+    assert_eq!(def.display_name, "WeChat (个人微信)");
+    assert_eq!(def.icon, "wechat");
+    let spec = def
+        .auth_mode_spec(ChannelAuthMode::ApiKey)
+        .expect("wechat must support ApiKey auth mode");
+    let bot_token = spec
+        .fields
+        .iter()
+        .find(|f| f.key == "bot_token")
+        .expect("wechat spec missing bot_token field");
+    assert!(bot_token.required);
+    assert_eq!(bot_token.field_type, "secret");
 }
 
 #[test]

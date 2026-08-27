@@ -53,7 +53,15 @@ Or enable them individually as needed:
 tinychannels = { version = "0.1", features = ["email"] }
 ```
 
-All other providers (Telegram, Discord, Slack, Signal, iMessage, IRC, Yuanbao/钉钉, etc.) are included in the default build.
+All other providers (Telegram, Discord, Slack, Signal, iMessage, IRC, WeChat/iLink, Yuanbao/钉钉, etc.) are included in the default build.
+
+### WeChat / iLink status
+
+The `WeChatChannel` is a Rust-native implementation of Tencent's official iLink
+bot protocol. It supports text receive/send, typing indicators, long-poll resume
+bookkeeping, and an in-memory QR-code login manager
+(`providers::wechat::login::WeChatLoginManager`). Media transfer (CDN +
+AES-128-ECB) and proactive-send hardening are planned follow-ups.
 
 ## Development
 

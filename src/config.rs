@@ -25,6 +25,7 @@ pub struct ChannelsConfig {
     pub lark: Option<LarkConfig>,
     pub dingtalk: Option<DingTalkConfig>,
     pub qq: Option<QQConfig>,
+    pub wechat: Option<WeChatConfig>,
     pub yuanbao: Option<YuanbaoConfig>,
     #[serde(default)]
     pub relay: Option<RelayRuntimeConfig>,
@@ -69,6 +70,7 @@ impl ChannelsConfig {
             || self.lark.is_some()
             || self.dingtalk.is_some()
             || self.qq.is_some()
+            || self.wechat.is_some()
             || self.yuanbao.is_some()
             || self.matrix.is_some()
             || self.whatsapp.is_some()
@@ -98,6 +100,7 @@ impl Default for ChannelsConfig {
             lark: None,
             dingtalk: None,
             qq: None,
+            wechat: None,
             yuanbao: None,
             relay: None,
             message_timeout_secs: default_channel_message_timeout_secs(),
@@ -446,6 +449,48 @@ pub struct QQConfig {
     pub app_secret: String,
     #[serde(default)]
     pub allowed_users: Vec<String>,
+}
+
+/// Personal WeChat channel configuration for the official iLink bot protocol.
+///
+/// `bot_token` is obtained by scanning the iLink login QR code. `base_url` and
+/// `cdn_base_url` default to Tencent's iLink production endpoints and can be
+/// overridden for staging/proxy setups.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct WeChatConfig {
+    /// iLink bot token from the QR-code login flow.
+    pub bot_token: String,
+    /// iLink API base URL.
+    pub base_url: String,
+    /// CDN base URL used for encrypted media transfer.
+    pub cdn_base_url: String,
+    /// Allowed WeChat user IDs; `["*"]` allows anyone, empty list denies all.
+    #[serde(default)]
+    pub allowed_users: Vec<String>,
+    /// Optional default user for recipient-less proactive sends.
+    #[serde(default)]
+    pub default_user: Option<String>,
+}
+
+impl Default for WeChatConfig {
+    fn default() -> Self {
+        Self {
+            bot_token: String::new(),
+            base_url: default_wechat_base_url(),
+            cdn_base_url: default_wechat_cdn_base_url(),
+            allowed_users: Vec::new(),
+            default_user: None,
+        }
+    }
+}
+
+fn default_wechat_base_url() -> String {
+    "https://ilinkai.weixin.qq.com".into()
+}
+
+fn default_wechat_cdn_base_url() -> String {
+    "https://novac2c.cdn.weixin.qq.com/c2c".into()
 }
 
 /// Yuanbao channel configuration.
